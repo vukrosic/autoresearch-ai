@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -e
-cd /Users/vukrosic/my-life/autoresearch-ai
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root"
 
 echo "=== Test G51 digest ==="
 
