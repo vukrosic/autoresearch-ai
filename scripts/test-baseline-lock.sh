@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -e
-cd /Users/vukrosic/my-life/autoresearch-ai
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$repo_root"
 
 echo "=== Test G27 baseline --lock ==="
 
@@ -45,7 +46,7 @@ git config user.name "Test"
 echo "test" > file.txt
 git add file.txt
 git commit -m "initial" > /dev/null 2>&1
-cd /Users/vukrosic/my-life/autoresearch-ai
+cd "$repo_root"
 
 echo "--- Test 1: baseline --lock creates lock file ---"
 OUT=$(node bin/researchloop.js baseline --lock --dir "$FIXTURE" 2>&1)
