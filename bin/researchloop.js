@@ -1763,7 +1763,7 @@ function auditMarkdownClaims(markdown, runs, tolerance) {
       .sort((a, b) => originalLine.indexOf(a) - originalLine.indexOf(b));
     let scanLine = originalLine.replace(/`[^`]*`/g, " ");
     for (const id of knownRunIds) {
-      scanLine = scanLine.replace(new RegExp(escapeRegExp(id), "g"), " ");
+      scanLine = scanLine.replaceAll(id, " ");
     }
     const numberRegex = /(?<![A-Za-z_])-?\d+(?:\.\d+)?%?/g;
     const matches = scanLine.match(numberRegex) || [];
