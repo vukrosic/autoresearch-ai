@@ -62,11 +62,18 @@ assert d["std"] == 0.0, d
 assert d["hints"] == [], d
 PY
 
-# NON-DETERMINISTIC case: bash $RANDOM yields different metrics -> exit 2.
-# Use a tight tolerance so even tiny variance trips it.
+# NON-DETERMINISTIC case: the fixture emits a different metric on each invocation.
+# Keep the fixture shell-independent and avoid a probabilistic assertion about RANDOM.
+cat > "$tmpdir/determinism-fixture.cjs" <<'JS'
+const fs = require("node:fs");
+const state = "determinism-fixture.count";
+const count = fs.existsSync(state) ? Number(fs.readFileSync(state, "utf8")) : 0;
+fs.writeFileSync(state, String(count + 1));
+console.log("val_loss=" + (count + 1) / 10);
+JS
 set +e
 $cli determinism --dir "$tmpdir" --n 3 --id det-bad --tolerance 0.0001 \
-  --command 'bash -c "printf val_loss=0.%04d\\n $RANDOM"' >/tmp/autoresearch-det-bad.log 2>&1
+  --command 'node determinism-fixture.cjs' >/tmp/autoresearch-det-bad.log 2>&1
 rc=$?
 set -e
 [ "$rc" -eq 2 ] || { echo "FAIL: non-deterministic case should exit 2 (got $rc)"; cat /tmp/autoresearch-det-bad.log; exit 1; }
@@ -78,7 +85,7 @@ grep -q "cudnn.benchmark" /tmp/autoresearch-det-bad.log
 set +e
 $cli determinism --dir "$tmpdir" --n 3 --id det-bad2 --tolerance 0.0001 \
   --no-exit-code \
-  --command 'bash -c "printf val_loss=0.%04d\\n $RANDOM"' >/tmp/autoresearch-det-bad2.log 2>&1
+  --command 'node determinism-fixture.cjs' >/tmp/autoresearch-det-bad2.log 2>&1
 rc=$?
 set -e
 [ "$rc" -eq 0 ] || { echo "FAIL: --no-exit-code should make non-det exit 0 (got $rc)"; exit 1; }
